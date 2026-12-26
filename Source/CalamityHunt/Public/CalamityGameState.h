@@ -44,5 +44,6 @@ public:
     UPROPERTY(Replicated, BlueprintReadOnly, Category="Alliance") TArray<FCalamityAlliancePair> Alliances;
     UPROPERTY(Replicated, BlueprintReadOnly, Category="Alliance") TArray<FCalamityAllianceOffer> AllianceOffers;
 
+    virtual void BeginPlay() override;
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 };

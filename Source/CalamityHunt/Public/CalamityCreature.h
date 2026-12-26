@@ -8,6 +8,8 @@
 
 class APlayerState;
 class AController;
+class UStaticMeshComponent;
+struct FDamageEvent;
 
 UCLASS()
 class CALAMITYHUNT_API ACalamityCreature : public ACharacter
@@ -16,9 +18,13 @@ class CALAMITYHUNT_API ACalamityCreature : public ACharacter
 
 public:
     ACalamityCreature();
+    virtual void BeginPlay() override;
     virtual void Tick(float DeltaSeconds) override;
     virtual float TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Creature")
+    TObjectPtr<UStaticMeshComponent> PlaceholderMesh;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Creature", meta = (ClampMin = "1.0"))
     float MaxHealth = 120.0f;

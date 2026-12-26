@@ -1,6 +1,9 @@
 // Copyright (c) 2026 Age-1024. Licensed under the MIT License.
 #include "CalamityGameMode.h"
 #include "CalamityCharacter.h"
+#include "CalamityGrayboxArena.h"
+#include "CalamityHUD.h"
+#include "CalamityPlayerController.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
@@ -10,10 +13,18 @@ ACalamityGameMode::ACalamityGameMode()
     PrimaryActorTick.bCanEverTick = true;
     GameStateClass = ACalamityGameState::StaticClass();
     DefaultPawnClass = ACalamityCharacter::StaticClass();
+    PlayerControllerClass = ACalamityPlayerController::StaticClass();
+    HUDClass = ACalamityHUD::StaticClass();
+}
+void ACalamityGameMode::InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage)
+{
+    Super::InitGame(MapName, Options, ErrorMessage);
+    ACalamityGrayboxArena::EnsurePlayableWorld(GetWorld(), this, true);
 }
 void ACalamityGameMode::BeginPlay()
 {
     Super::BeginPlay();
+    ACalamityGrayboxArena::EnsurePlayableWorld(GetWorld(), this, true);
     if (ACalamityGameState* S = GetCalamityGameState()) { S->CurrentPhase = ECalamityMatchPhase::Scavenging; S->MatchElapsedSeconds = 0.0f; }
 }
 void ACalamityGameMode::Tick(float Dt)

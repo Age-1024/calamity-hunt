@@ -15,6 +15,7 @@ class CALAMITYHUNT_API ACalamityBloodMoonZone : public AActor
     GENERATED_BODY()
 public:
     ACalamityBloodMoonZone();
+    virtual void BeginPlay() override;
     virtual void Tick(float DeltaSeconds) override;
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
@@ -48,12 +49,14 @@ public:
     UPROPERTY(ReplicatedUsing=OnRep_ZoneState, BlueprintReadOnly, Category="Blood Moon")
     bool bZoneActive = false;
 
+    UPROPERTY(Replicated, BlueprintReadOnly, Category="Blood Moon")
+    float BloodMoonElapsedSeconds = 0.0f;
+
 protected:
     UFUNCTION()
     void OnRep_ZoneState();
 
 private:
     float DamageAccumulator = 0.0f;
-    float LabelUpdateAccumulator = 0.0f;
-    void UpdateLabel();
+    void UpdateZonePresentation();
 };

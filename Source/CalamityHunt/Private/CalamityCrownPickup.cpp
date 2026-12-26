@@ -2,7 +2,10 @@
 
 #include "CalamityCrownPickup.h"
 #include "Components/SphereComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
+#include "Engine/StaticMesh.h"
+#include "UObject/ConstructorHelpers.h"
 
 ACalamityCrownPickup::ACalamityCrownPickup()
 {
@@ -15,6 +18,16 @@ ACalamityCrownPickup::ACalamityCrownPickup()
     Trigger->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
     Trigger->SetCollisionResponseToAllChannels(ECR_Ignore);
     Trigger->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
+
+    PlaceholderMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PlaceholderMesh"));
+    PlaceholderMesh->SetupAttachment(Trigger);
+    PlaceholderMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    PlaceholderMesh->SetRelativeScale3D(FVector(0.45f, 0.45f, 0.45f));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> SphereMesh(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+    if (SphereMesh.Succeeded())
+    {
+        PlaceholderMesh->SetStaticMesh(SphereMesh.Object);
+    }
 
     Label = CreateDefaultSubobject<UTextRenderComponent>(TEXT("Label"));
     Label->SetupAttachment(Trigger);

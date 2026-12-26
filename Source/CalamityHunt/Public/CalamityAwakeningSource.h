@@ -8,6 +8,7 @@
 #include "CalamityAwakeningSource.generated.h"
 
 class USphereComponent;
+class UStaticMeshComponent;
 class UTextRenderComponent;
 
 /** One-use world event source. Place in a level and configure its mark in the editor. */
@@ -24,6 +25,9 @@ public:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Awakening")
     TObjectPtr<USphereComponent> Trigger;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Awakening")
+    TObjectPtr<UStaticMeshComponent> PlaceholderMesh;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Awakening")
     TObjectPtr<UTextRenderComponent> Label;
