@@ -1,12 +1,21 @@
 // Copyright (c) 2026 Age-1024. Licensed under the MIT License.
 
 #include "CalamityCreature.h"
+#include "AIController.h"
 #include "CalamityCharacter.h"
 #include "CalamityGameMode.h"
+#include "Components/CapsuleComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/DamageEvents.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Controller.h"
+#include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
+#include "Kismet/GameplayStatics.h"
 #include "Net/UnrealNetwork.h"
+#include "UObject/ConstructorHelpers.h"
 
 ACalamityCreature::ACalamityCreature()
 {
@@ -14,6 +23,40 @@ ACalamityCreature::ACalamityCreature()
     bReplicates = true;
     SetReplicateMovement(true);
     Health = MaxHealth;
+
+    AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
+    AIControllerClass = AAIController::StaticClass();
+
+    GetCapsuleComponent()->InitCapsuleSize(42.0f, 88.0f);
+    GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+
+    if (UCharacterMovementComponent* Movement = GetCharacterMovement())
+    {
+        Movement->MaxWalkSpeed = MoveSpeed;
+        Movement->bOrientRotationToMovement = true;
+        Movement->RotationRate = FRotator(0.0f, 480.0f, 0.0f);
+    }
+
+    PlaceholderMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PlaceholderMesh"));
+    PlaceholderMesh->SetupAttachment(GetCapsuleComponent());
+    PlaceholderMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    PlaceholderMesh->SetRelativeScale3D(FVector(0.7f, 0.7f, 1.6f));
+    PlaceholderMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -88.0f));
+
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> CylinderMesh(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+    if (CylinderMesh.Succeeded())
+    {
+        PlaceholderMesh->SetStaticMesh(CylinderMesh.Object);
+    }
+}
+
+void ACalamityCreature::BeginPlay()
+{
+    Super::BeginPlay();
+    if (UCharacterMovementComponent* Movement = GetCharacterMovement())
+    {
+        Movement->MaxWalkSpeed = MoveSpeed;
+    }
 }
 
 void ACalamityCreature::Tick(float DeltaSeconds)

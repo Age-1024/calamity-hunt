@@ -7,6 +7,7 @@
 #include "CalamityCrownPickup.generated.h"
 
 class USphereComponent;
+class UStaticMeshComponent;
 class UTextRenderComponent;
 
 UCLASS()
@@ -19,6 +20,9 @@ public:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Crown")
     TObjectPtr<USphereComponent> Trigger;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Crown")
+    TObjectPtr<UStaticMeshComponent> PlaceholderMesh;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Crown")
     TObjectPtr<UTextRenderComponent> Label;
