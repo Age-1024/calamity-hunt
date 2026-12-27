@@ -73,3 +73,4 @@ protected:
     UFUNCTION(Server, Reliable)
     void ServerCastAbility();
 };
+

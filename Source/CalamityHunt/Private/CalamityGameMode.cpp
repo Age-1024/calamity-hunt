@@ -1,19 +1,32 @@
 // Copyright (c) 2026 Age-1024. Licensed under the MIT License.
 #include "CalamityGameMode.h"
 #include "CalamityCharacter.h"
+#include "CalamityGrayboxArena.h"
+#include "CalamityHUD.h"
+#include "CalamityPlayerController.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerState.h"
+#include "GameFramework/Controller.h"
+#include "EngineUtils.h"
 
 ACalamityGameMode::ACalamityGameMode()
 {
     PrimaryActorTick.bCanEverTick = true;
     GameStateClass = ACalamityGameState::StaticClass();
     DefaultPawnClass = ACalamityCharacter::StaticClass();
+    PlayerControllerClass = ACalamityPlayerController::StaticClass();
+    HUDClass = ACalamityHUD::StaticClass();
+}
+void ACalamityGameMode::InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage)
+{
+    Super::InitGame(MapName, Options, ErrorMessage);
+    ACalamityGrayboxArena::EnsurePlayableWorld(GetWorld(), this, true);
 }
 void ACalamityGameMode::BeginPlay()
 {
     Super::BeginPlay();
+    ACalamityGrayboxArena::EnsurePlayableWorld(GetWorld(), this, true);
     if (ACalamityGameState* S = GetCalamityGameState()) { S->CurrentPhase = ECalamityMatchPhase::Scavenging; S->MatchElapsedSeconds = 0.0f; }
 }
 void ACalamityGameMode::Tick(float Dt)
@@ -56,7 +69,17 @@ AController* ACalamityGameMode::FindController(const APlayerState* P) const
 {
     if (!P || !GetWorld()) return nullptr;
     for (FConstPlayerControllerIterator I=GetWorld()->GetPlayerControllerIterator(); I; ++I) if (APlayerController* PC=I->Get()) if (PC->PlayerState==P) return PC;
+    // Hunter bots are AI-controlled characters that own a PlayerState, so alliance lookups must see them too.
+    for (TActorIterator<AController> I(GetWorld()); I; ++I) if (AController* C=*I) if (C->PlayerState==P) return C;
     return nullptr;
+}
+
+int32 ACalamityGameMode::CountHumanPlayers() const
+{
+    int32 N=0;
+    if (!GetWorld()) return 0;
+    for (FConstPlayerControllerIterator I=GetWorld()->GetPlayerControllerIterator(); I; ++I) if (I->Get()) ++N;
+    return N;
 }
 bool ACalamityGameMode::BeginCrownChannel(AController* C)
 {
@@ -104,7 +127,13 @@ bool ACalamityGameMode::RequestAllianceOffer(AController* A, APlayerState* B)
     const APawn* AP=A->GetPawn(); const APawn* BP=BC->GetPawn();
     if (!AP || !BP || FVector::DistSquared(AP->GetActorLocation(),BP->GetActorLocation())>FMath::Square(AllianceOfferDistance)) return false;
     for (const FCalamityAllianceOffer& O:S->AllianceOffers) if (O.Sender==A->PlayerState || O.Recipient==A->PlayerState || O.Sender==B || O.Recipient==B) return false;
-    FCalamityAllianceOffer O; O.Sender=A->PlayerState; O.Recipient=B; S->AllianceOffers.Add(O); return true;
+    FCalamityAllianceOffer O; O.Sender=A->PlayerState; O.Recipient=B; S->AllianceOffers.Add(O);
+    if (BC) if (const ACalamityCharacter* BotChar=Cast<ACalamityCharacter>(BC->GetPawn())) if (BotChar->IsHunterBot())
+    {
+        const bool bAccepted = AcceptAllianceOffer(BC);
+        UE_LOG(LogTemp, Display, TEXT("CalamityBotAllianceOffer accepted=%d"), bAccepted ? 1 : 0);
+    }
+    return true;
 }
 bool ACalamityGameMode::AcceptAllianceOffer(AController* C)
 {
@@ -139,7 +168,24 @@ void ACalamityGameMode::HandlePlayerEliminated(AController* E, AController* K)
     CancelCrownChannel(E); BreakAlliance(E);
     APlayerState* Last=nullptr; int32 Count=0;
     for (FConstPlayerControllerIterator I=GetWorld()->GetPlayerControllerIterator(); I; ++I) if (APlayerController* PC=I->Get()) if (IsControllerAlive(PC)) { ++Count; Last=PC->PlayerState; }
-    if (Count==1) SetWinner(Last);
+    // Last-alive only decides a match that has more than one human player. In a solo graybox the
+    // sole player keeps playing (and respawns), and hunter bots never end the match.
+    const int32 Humans = CountHumanPlayers();
+    if (Count==1 && Humans>=2) { bFinishedByElimination=true; SetWinner(Last); }
+    UE_LOG(LogTemp, Display, TEXT("CalamityEliminationHandled aliveHumans=%d humans=%d phase=%d"), Count, Humans, S ? static_cast<int32>(S->CurrentPhase) : -1);
+}
+
+void ACalamityGameMode::HandlePlayerRespawned(AController* Respawned)
+{
+    if (!HasAuthority()) return;
+    ACalamityGameState* S=GetCalamityGameState();
+    if (!S || S->CurrentPhase!=ECalamityMatchPhase::Finished) return;
+    if (!bFinishedByElimination || CountHumanPlayers()>1) return;
+    S->MatchWinner=nullptr;
+    bFinishedByElimination=false;
+    S->CurrentPhase = S->MatchElapsedSeconds >= BloodMoonStartSeconds ? ECalamityMatchPhase::BloodMoon :
+        (S->MatchElapsedSeconds >= CrownContestStartSeconds ? ECalamityMatchPhase::CrownContest : ECalamityMatchPhase::Scavenging);
+    UE_LOG(LogTemp, Display, TEXT("CalamitySoloMatchReopened phase=%d elapsed=%.0f"), static_cast<int32>(S->CurrentPhase), S->MatchElapsedSeconds);
 }
 void ACalamityGameMode::ResetDroppedCrown()
 {
@@ -149,6 +195,7 @@ void ACalamityGameMode::ResetDroppedCrown()
 void ACalamityGameMode::SetWinner(APlayerState* W)
 {
     if (!HasAuthority()) return;
+    UE_LOG(LogTemp, Display, TEXT("CalamityMatchFinished winner=%s"), *GetNameSafe(W));
     if (ACalamityGameState* S=GetCalamityGameState()) { S->MatchWinner=W; S->CurrentPhase=ECalamityMatchPhase::Finished; S->CrownChannelingPlayer=nullptr; S->CrownChannelProgressSeconds=0.0f; S->AllianceOffers.Reset(); }
 }
 void ACalamityGameMode::ResolveTimeout()
@@ -164,3 +211,4 @@ void ACalamityGameMode::ResolveTimeout()
     }
     SetWinner(Best);
 }
+

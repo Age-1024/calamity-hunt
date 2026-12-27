@@ -26,9 +26,20 @@ void ACalamityCreatureSpawner::BeginPlay()
 {
     Super::BeginPlay();
     if (!HasAuthority()) return;
-    if (bSpawnImmediately) TrySpawnCreature();
-    GetWorldTimerManager().SetTimer(SpawnTimerHandle, this, &ACalamityCreatureSpawner::TrySpawnCreature,
-        FMath::Max(1.0f, SpawnIntervalSeconds), true);
+    if (bSpawnImmediately)
+    {
+        TrySpawnCreature();
+        GetWorldTimerManager().SetTimer(SpawnTimerHandle, this, &ACalamityCreatureSpawner::TrySpawnCreature,
+            FMath::Max(1.0f, SpawnIntervalSeconds), true);
+    }
+    else
+    {
+        // Give the player time to look around and arm before the first wave.
+        GetWorldTimerManager().SetTimer(SpawnTimerHandle, this, &ACalamityCreatureSpawner::TrySpawnCreature,
+            FMath::Max(1.0f, SpawnIntervalSeconds), true, FMath::Max(0.1f, FirstSpawnDelaySeconds));
+    }
+    UE_LOG(LogTemp, Display, TEXT("CalamityCreatureSpawner ready loc=%s immediate=%d firstDelay=%.0f"),
+        *GetActorLocation().ToCompactString(), bSpawnImmediately ? 1 : 0, FirstSpawnDelaySeconds);
 }
 
 void ACalamityCreatureSpawner::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -80,5 +91,8 @@ void ACalamityCreatureSpawner::TrySpawnCreature()
     if (Creature)
     {
         SpawnedCreatures.Add(Creature);
+        UE_LOG(LogTemp, Display, TEXT("CalamityCreatureSpawned %s loc=%s alive=%d"),
+            *Creature->GetName(), *Creature->GetActorLocation().ToCompactString(), SpawnedCreatures.Num());
     }
 }
+

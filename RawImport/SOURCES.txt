@@ -1,0 +1,30 @@
+﻿GitHub + CC0 models for Calamity Hunt (涓囩厼鐚庡満)
+
+GitHub (preferred detailed characters / dungeon props):
+- Vuena/free-low-poly-characters-cc0 (CC0): https://github.com/Vuena/free-low-poly-characters-cc0
+  Used: Vuena_Hero/Knight/Robot/Zombie (skeletal).
+- KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 (CC0): https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0
+  Used in-game as hunter bots: Hunter_Knight, Hunter_Barbarian, Hunter_RogueHooded (skeletal).
+- KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0 (CC0): https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0
+  Used: barrels, table, chair, torch, walls (static).
+- KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0 (CC0): https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0
+  Used: Skeleton_Warrior/Minion/Rogue as 寮傜伒 variants (2026-12-27).
+
+Failed GitHub downloads:
+- KayKit-Character-Pack-1.0 (404)
+- KayKit-Skeletons-1.0 (404) 鈥?later found as KayKit-Character-Pack-Skeletons-1.0
+
+Other CC0:
+- Kenney via shorepine/kenney mirror (CC0): blocky-characters fallback, city-suburban buildings, castle towers, fantasy-town cart/tree, survival tent/fence/barrel
+- Kenney Graveyard Kit (CC0): https://kenney.nl/assets/graveyard-kit 鈥?graves, coffins, crypts, altar-stone, pines, ghost/skeleton/zombie/vampire, fences (2026-12-27)
+- Poly Haven (CC0): bolt-action rifle, crates, barrels, dead tree (existing)
+- Kenney Starter-Kit-FPS (CC0): blaster, walls (existing)
+
+Lyra Starter Game (Epic UE-only license): downloaded locally at D:\DATA\Documents\Unreal Projects\LyraStarterGame 鈥?NOT copied into Content for GitHub. Local-only if migrated later.
+
+No commercial game rips.
+
+Realistic horror pass (2026-12-27):
+- Vinish human skeleton/skulls (CC BY 4.0): https://vinish.dev/free-3d-models/human-skeleton
+- Poly Haven dead_tree_trunk_02 / tree_stump_01 / tree_stump_02 (CC0)
+- GitHub search: no suitable realistic freely-licensed horror mod packs found (mostly cartoon Kenney/KayKit or commercial rips). Kenney Graveyard / KayKit Skeletons remain on disk but are not the primary scene dressing.

@@ -7,6 +7,7 @@
 #include "CalamityCrownPickup.generated.h"
 
 class USphereComponent;
+class UStaticMeshComponent;
 class UTextRenderComponent;
 
 UCLASS()
@@ -16,10 +17,15 @@ class CALAMITYHUNT_API ACalamityCrownPickup : public AActor
 
 public:
     ACalamityCrownPickup();
+    virtual void BeginPlay() override;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Crown")
     TObjectPtr<USphereComponent> Trigger;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Crown")
+    TObjectPtr<UStaticMeshComponent> PlaceholderMesh;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Crown")
     TObjectPtr<UTextRenderComponent> Label;
 };
+

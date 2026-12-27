@@ -49,6 +49,10 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Spawner")
     bool bSpawnImmediately = false;
 
+    /** Seconds after BeginPlay before the first creature may spawn (unless bSpawnImmediately). */
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Spawner", meta=(ClampMin="0.0"))
+    float FirstSpawnDelaySeconds = 20.0f;
+
 private:
     FTimerHandle SpawnTimerHandle;
     TArray<TWeakObjectPtr<ACalamityCreature>> SpawnedCreatures;
@@ -57,3 +61,4 @@ private:
     bool IsSpawnPhaseAllowed() const;
     int32 GetAliveSpawnCount();
 };
+

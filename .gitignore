@@ -74,3 +74,10 @@ Plugins/**/Intermediate/*
 
 # Cache files for the editor to use
 DerivedDataCache/*
+
+# Epic UE-only Lyra copies must stay local
+Content/Imported/LyraLocal/
+
+# Keep CC0 KayKit OBJ sources (*.obj above ignores compiled objects)
+!RawImport/**/*.obj
+

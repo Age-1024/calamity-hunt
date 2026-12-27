@@ -6,6 +6,7 @@
 #include "CalamityHealthPickup.generated.h"
 
 class USphereComponent;
+class UStaticMeshComponent;
 class UTextRenderComponent;
 
 /** Server-authoritative health pickup with optional timed respawn. */
@@ -19,6 +20,9 @@ public:
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Pickup")
     TObjectPtr<USphereComponent> Trigger;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Pickup")
+    TObjectPtr<UStaticMeshComponent> PlaceholderMesh;
 
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Pickup")
     TObjectPtr<UTextRenderComponent> Label;
@@ -49,3 +53,4 @@ private:
     void ApplyAvailability();
     void Respawn();
 };
+

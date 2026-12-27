@@ -1,0 +1,5 @@
+﻿KayKit Character Pack Skeletons 1.0
+Source: https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0
+License: CC0 1.0 Universal (see repo)
+Downloaded: 2026-12-27
+Used: Skeleton_Warrior / Skeleton_Minion / Skeleton_Rogue as 寮傜伒 variants.

@@ -102,3 +102,4 @@ void UCalamityAwakeningComponent::GetLifetimeReplicatedProps(TArray<FLifetimePro
     DOREPLIFETIME(UCalamityAwakeningComponent, Energy);
     DOREPLIFETIME(UCalamityAwakeningComponent, AbilityCooldownRemaining);
 }
+

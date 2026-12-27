@@ -27,6 +27,7 @@ ACalamityBloodMoonZone::ACalamityBloodMoonZone()
     StatusLabel->SetHorizontalAlignment(EHTA_Center);
     StatusLabel->SetWorldSize(48.0f);
     StatusLabel->SetRelativeLocation(FVector(0.0f, 0.0f, 180.0f));
+    StatusLabel->SetText(FText::FromString(TEXT("BLOOD MOON / 等待血月")));
 }
 
 void ACalamityBloodMoonZone::BeginPlay()
@@ -132,7 +133,7 @@ void ACalamityBloodMoonZone::Tick(float DeltaSeconds)
         if (PlanarDistanceSquared > RadiusSquared)
         {
             UGameplayStatics::ApplyPointDamage(Character, FMath::Max(0.0f, OutsideDamage), Offset.GetSafeNormal(),
-                FHitResult(), nullptr, this, NAME_None);
+                FHitResult(), nullptr, this, nullptr);
         }
     }
 }
@@ -170,3 +171,4 @@ void ACalamityBloodMoonZone::GetLifetimeReplicatedProps(TArray<FLifetimeProperty
     DOREPLIFETIME(ACalamityBloodMoonZone, bZoneActive);
     DOREPLIFETIME(ACalamityBloodMoonZone, BloodMoonElapsedSeconds);
 }
+

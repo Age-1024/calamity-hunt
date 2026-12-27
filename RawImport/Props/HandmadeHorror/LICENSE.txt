@@ -1,0 +1,4 @@
+Handmade horror props for Calamity Hunt / 万煞猎场.
+Generated with Blender 5.3 procedural Python scripts.
+Workflow reference: EL4CTEO/blender-skills (MIT License).
+These meshes and the generation script are original works licensed under MIT, Copyright (c) 2026 Age-1024.

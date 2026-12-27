@@ -1,9 +1,13 @@
 // Copyright (c) 2026 Age-1024. Licensed under the MIT License.
 #include "CalamityHealthPickup.h"
+#include "CalamityVisualKit.h"
 #include "CalamityCharacter.h"
 #include "Components/SphereComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
+#include "Engine/StaticMesh.h"
 #include "Net/UnrealNetwork.h"
+#include "UObject/ConstructorHelpers.h"
 
 ACalamityHealthPickup::ACalamityHealthPickup()
 {
@@ -18,17 +22,29 @@ ACalamityHealthPickup::ACalamityHealthPickup()
     Trigger->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
     Trigger->OnComponentBeginOverlap.AddDynamic(this, &ACalamityHealthPickup::OnOverlap);
 
+    PlaceholderMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PlaceholderMesh"));
+    PlaceholderMesh->SetupAttachment(Trigger);
+    PlaceholderMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    PlaceholderMesh->SetRelativeScale3D(FVector(0.4f, 0.4f, 0.25f));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> CubeMesh(TEXT("/Engine/BasicShapes/Cube.Cube"));
+    if (CubeMesh.Succeeded())
+    {
+        PlaceholderMesh->SetStaticMesh(CubeMesh.Object);
+    }
+
     Label = CreateDefaultSubobject<UTextRenderComponent>(TEXT("Label"));
     Label->SetupAttachment(Trigger);
     Label->SetText(FText::FromString(TEXT("MEDKIT / 急救包")));
     Label->SetHorizontalAlignment(EHTA_Center);
     Label->SetWorldSize(32.0f);
     Label->SetRelativeLocation(FVector(0.0f, 0.0f, 100.0f));
+    Label->SetTextRenderColor(FColor(80, 220, 120));
 }
 
 void ACalamityHealthPickup::BeginPlay()
 {
     Super::BeginPlay();
+    FCalamityVisualKit::BuildHealthKit(this, PlaceholderMesh);
     ApplyAvailability();
 }
 
@@ -46,9 +62,7 @@ void ACalamityHealthPickup::OnOverlap(UPrimitiveComponent*, AActor* OtherActor,
         return;
     }
 
-    const float PreviousHealth = Character->Health;
-    Character->Health = FMath::Min(Character->MaxHealth, Character->Health + FMath::Max(0.0f, HealAmount));
-    if (Character->Health <= PreviousHealth)
+    if (Character->ApplyHeal(FMath::Max(0.0f, HealAmount)) <= 0.0f)
     {
         return;
     }
@@ -95,3 +109,4 @@ void ACalamityHealthPickup::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
     DOREPLIFETIME(ACalamityHealthPickup, bAvailable);
 }
+

@@ -8,6 +8,9 @@
 
 class APlayerState;
 class AController;
+class UStaticMeshComponent;
+class UTextRenderComponent;
+struct FDamageEvent;
 
 UCLASS()
 class CALAMITYHUNT_API ACalamityCreature : public ACharacter
@@ -16,9 +19,16 @@ class CALAMITYHUNT_API ACalamityCreature : public ACharacter
 
 public:
     ACalamityCreature();
+    virtual void BeginPlay() override;
     virtual void Tick(float DeltaSeconds) override;
     virtual float TakeDamage(float DamageAmount, FDamageEvent const& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Creature")
+    TObjectPtr<UStaticMeshComponent> PlaceholderMesh;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Creature")
+    TObjectPtr<UTextRenderComponent> Label;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Creature", meta = (ClampMin = "1.0"))
     float MaxHealth = 120.0f;
@@ -30,7 +40,7 @@ public:
     float TameHealthFraction = 0.5f;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Creature", meta = (ClampMin = "1.0"))
-    float MoveSpeed = 320.0f;
+    float MoveSpeed = 280.0f;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Creature|Combat", meta = (ClampMin = "1.0"))
     float AttackRange = 160.0f;
@@ -39,7 +49,7 @@ public:
     float AttackInterval = 1.5f;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Creature|Combat", meta = (ClampMin = "0.0"))
-    float AttackDamage = 12.0f;
+    float AttackDamage = 8.0f;
 
     UPROPERTY(Replicated, BlueprintReadOnly, Category = "Creature")
     TObjectPtr<APlayerState> TamedBy = nullptr;
@@ -58,3 +68,4 @@ private:
     AActor* FindTarget() const;
     void HandleDeath();
 };
+

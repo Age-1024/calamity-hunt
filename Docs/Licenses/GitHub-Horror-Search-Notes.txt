@@ -1,0 +1,8 @@
+GitHub horror model search notes (2026-12-27)
+- shorepine/kenney graveyard and KayKit skeletons are CC0 but stylized/cartoon — rejected for this pass per user request for realistic models.
+- Commercial game rip "horror mods" on GitHub were skipped (Resident Evil / PUBG style rips are not usable).
+- BritishMuseumDH/jerichoSkull is a real museum reconstruction on GitHub; used as reference for museum-scan style.
+- Realistic freely licensed alternatives used instead:
+  * Vinish skeleton/skull GLBs (CC BY 4.0)
+  * Poly Haven dead trees / stumps (CC0)
+  * Smithsonian Open Access 3D (CC0) exists as a large scan set (HuggingFace mirror codepawl/smithsonian-3d-glb) for future skull/fossil props.

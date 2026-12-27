@@ -1,0 +1,4 @@
+Handmade environment horror props for Calamity Hunt.
+Generated with Blender 5.3 procedural Python scripts.
+Workflow reference: EL4CTEO/blender-skills (MIT).
+Original works licensed under MIT, Copyright (c) 2026 Age-1024.

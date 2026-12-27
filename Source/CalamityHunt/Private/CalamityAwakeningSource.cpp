@@ -1,11 +1,16 @@
 // Copyright (c) 2026 Age-1024. Licensed under the MIT License.
 
 #include "CalamityAwakeningSource.h"
+#include "CalamityVisualKit.h"
+#include "Components/PointLightComponent.h"
 #include "CalamityAwakeningComponent.h"
 #include "CalamityCharacter.h"
 #include "Components/SphereComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
+#include "Engine/StaticMesh.h"
 #include "Net/UnrealNetwork.h"
+#include "UObject/ConstructorHelpers.h"
 
 ACalamityAwakeningSource::ACalamityAwakeningSource()
 {
@@ -17,6 +22,16 @@ ACalamityAwakeningSource::ACalamityAwakeningSource()
     Trigger->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
     Trigger->SetCollisionResponseToAllChannels(ECR_Ignore);
     Trigger->SetCollisionResponseToChannel(ECC_Pawn, ECR_Overlap);
+
+    PlaceholderMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PlaceholderMesh"));
+    PlaceholderMesh->SetupAttachment(Trigger);
+    PlaceholderMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    PlaceholderMesh->SetRelativeScale3D(FVector(0.8f, 0.8f, 1.2f));
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> ConeMesh(TEXT("/Engine/BasicShapes/Cone.Cone"));
+    if (ConeMesh.Succeeded())
+    {
+        PlaceholderMesh->SetStaticMesh(ConeMesh.Object);
+    }
 
     Label = CreateDefaultSubobject<UTextRenderComponent>(TEXT("Label"));
     Label->SetupAttachment(Trigger);
@@ -50,6 +65,8 @@ void ACalamityAwakeningSource::OnConstruction(const FTransform& Transform)
 void ACalamityAwakeningSource::BeginPlay()
 {
     Super::BeginPlay();
+    UPointLightComponent* Glow = nullptr;
+    FCalamityVisualKit::BuildAwakeningTotem(this, PlaceholderMesh, MarkToGrant == ECalamityAwakeningMark::Human, Glow);
     ApplyConsumedState();
 }
 
@@ -100,3 +117,4 @@ void ACalamityAwakeningSource::GetLifetimeReplicatedProps(TArray<FLifetimeProper
     DOREPLIFETIME(ACalamityAwakeningSource, MarkToGrant);
     DOREPLIFETIME(ACalamityAwakeningSource, bConsumed);
 }
+
